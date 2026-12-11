@@ -1,0 +1,5 @@
+.memory_guard_state.json
+.sound_notify_state.json
+.sound_notify_muted
+__pycache__/
+*.pyc
