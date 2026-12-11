@@ -5,6 +5,7 @@
   <p>防失忆记忆守卫 · 提问/完成提示音 · UTF-8 中文标题维护 · 静默后台 Git 自动备份</p>
 
   <p>
+    <a href="https://github.com/bendanxiaogou520/antigravity-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bendanxiaogou520/antigravity-kit/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI Status" /></a>
     <a href="https://github.com/bendanxiaogou520/antigravity-kit/stargazers"><img src="https://img.shields.io/github/stars/bendanxiaogou520/=flat-square&logo=github" alt="GitHub Stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-007AFF?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
