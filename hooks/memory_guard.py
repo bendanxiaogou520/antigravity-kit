@@ -19,6 +19,7 @@ WORKSPACES = tuple(_env_ws) if _env_ws else (Path.cwd(),)
 PRIMARY_WORKSPACE = WORKSPACES[0]
 MEMORY_DIR = Path(os.environ.get("AGY_MEMORY_DIR") or (Path.home() / "antigravity" / ".memory-bank"))
 STATE_FILE = Path(__file__).resolve().parent / ".memory_guard_state.json"
+IS_ZH = os.environ.get("AGY_LANG", "en").strip().lower().startswith("zh")
 
 IGNORE_DIR_NAMES = frozenset({
     ".git",
@@ -335,17 +336,27 @@ def _handle_session_start(payload: dict) -> dict:
 
     warnings: list[str] = []
     if untracked_projects:
-        warnings.append(f"• 未收录项目目录: {', '.join(untracked_projects)}（请核对是否补入 MEMORY.md）")
+        if IS_ZH:
+            warnings.append(f"• 未收录项目目录: {', '.join(untracked_projects)}（请核对是否补入 MEMORY.md）")
+        else:
+            warnings.append(f"• Untracked project dirs: {', '.join(untracked_projects)} (check if they belong in MEMORY.md)")
     if has_stale_git:
         preview = ", ".join(stale_files[:5]) + (" ..." if len(stale_files) > 5 else "")
-        warnings.append(f"• 近48小时有较新 Git 业务改动未同步记忆（{len(stale_files)} 个文件 / {stale_lines} 行：{preview}）")
+        if IS_ZH:
+            warnings.append(f"• 近48小时有较新 Git 业务改动未同步记忆（{len(stale_files)} 个文件 / {stale_lines} 行：{preview}）")
+        else:
+            warnings.append(f"• Recent 48h Git changes not yet synced to memory ({len(stale_files)} files / {stale_lines} lines: {preview})")
     if oversized:
-        warnings.append(f"• 记忆文件接近 8 KB 截断线: {', '.join(oversized)}")
+        if IS_ZH:
+            warnings.append(f"• 记忆文件接近 8 KB 截断线: {', '.join(oversized)}")
+        else:
+            warnings.append(f"• Memory files approaching 8 KB limit: {', '.join(oversized)}")
 
     if not warnings:
         return {}
 
-    msg = "[memory-guard 开场体检]\n" + "\n".join(warnings)
+    header = "[memory-guard 开场体检]\n" if IS_ZH else "[memory-guard startup audit]\n"
+    msg = header + "\n".join(warnings)
     return {"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}
 
 
@@ -428,17 +439,27 @@ def _handle_stop(payload: dict) -> dict:
 
     parts: list[str] = []
     if new_project_dirs:
-        parts.append(f"新建目录 {', '.join(new_project_dirs)}")
+        parts.append(("新建目录 " if IS_ZH else "new dirs ") + ", ".join(new_project_dirs))
     if changed_files:
-        parts.append(f"{len(changed_files)} 个业务文件 / {total_lines} 行改动")
-    summary = "，".join(parts)
+        if IS_ZH:
+            parts.append(f"{len(changed_files)} 个业务文件 / {total_lines} 行改动")
+        else:
+            parts.append(f"{len(changed_files)} files / {total_lines} changed lines")
+    summary = ("，" if IS_ZH else ", ").join(parts)
 
-    reason = (
-        f"[memory-guard 收尾提醒] 检测到本轮存在实质项目改动（{summary}），"
-        "但中央记忆库尚未更新。"
-        "请按 memory-sync 规范精简同步 recent.md（必要时联动刷新 MEMORY.md / activeContext.md），"
-        "完成后即可结束回复。"
-    )
+    if IS_ZH:
+        reason = (
+            f"[memory-guard 收尾提醒] 检测到本轮存在实质项目改动（{summary}），"
+            "但中央记忆库尚未更新。"
+            "请按 memory-sync 规范精简同步 recent.md（必要时联动刷新 MEMORY.md / activeContext.md），"
+            "完成后即可结束回复。"
+        )
+    else:
+        reason = (
+            f"[memory-guard reminder] Substantial changes detected ({summary}), "
+            "but your central memory bank has not been updated yet. "
+            "Please concisely update recent.md (and MEMORY.md / activeContext.md if project status changed) before finishing."
+        )
     return {"decision": "continue", "reason": reason}
 
 

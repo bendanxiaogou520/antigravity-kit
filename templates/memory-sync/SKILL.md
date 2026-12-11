@@ -1,34 +1,34 @@
 ---
 name: memory-sync
 description: >-
-  个人中央记忆库跨工作区同步与维护技能。产生新事实、决定、教训或用户要求保存进度时触发，按分类将信息以「当前状态快照」或「日志/禁区」形式精简写入 <YOUR_MEMORY_BANK>\ 对应文件或当前工程 PROGRESS.md。
+  Cross-workspace central memory bank sync specification. Trigger when new durable
+  facts, architectural decisions, user corrections, or milestone completions occur
+  to concisely update <YOUR_MEMORY_BANK> or project PROGRESS.md.
 ---
 
-# Memory Sync（跨工作区记忆同步规范）
+# Memory Sync (Cross-Workspace Memory Protocol)
 
-## 何时触发（按 4 类节点，避免中途高频刷写）
-中途连续调试同一项目时先不在每轮写中央记忆；命中以下节点再更新（中央记忆库固定位于 `<YOUR_MEMORY_BANK>\`）：
-- **踩坑 / 立规矩（立刻写）**：用户纠正了你、批评了你、说「不对 / 别这样 / 不要…」 → 立刻写入 `<YOUR_MEMORY_BANK>\lessons.md`（保留逐字原话）
-- **拍板定大事 / 改环境（当场写）**：定下长期方案或偏好、环境/路径/插件变更 → 就地更新 `workspaceContext.md` / `userPreferences.md` / `progress.md`
-- **大阶段 / 项目完工（集中写）**：项目定稿或大阶段结束时（重要项目建 `<当前工程目录>\PROGRESS.md` + `MEMORY.md` 钩子），一次性写入终态并从 `activeContext.md` 移出
-- **对话收尾 / 切换话题（打包写）**：长任务告一段落或准备收尾时，集中提炼要点写入 `<YOUR_MEMORY_BANK>\recent.md`，并顺手删掉 7 天以上的过期条目（不做归档）；**若涉及项目进展或终态变更，必须联动刷新 `MEMORY.md` 索引行与 `activeContext.md` 状态快照**。
-- **原生防漏记双保险（`memory-guard`）**：已注册 `~/.gemini/config/hooks.json`（`SessionStart` 开场体检与自动清理 >7 天过期日志 + `Stop` 对新建业务目录 / `>=3` 文件 / `>=150` 行实质改动未更新记忆时拦查补录）。
+## When to Write (4 Trigger Nodes — Avoid Noisy Mid-Debug Writes)
+Skip updating the central memory bank on every minor edit during active debugging. Write only at these 4 nodes:
+- **Corrections & Hard Rules (Immediate)**: User corrects you or sets a strict boundary -> append a row to `<YOUR_MEMORY_BANK>\lessons.md` with verbatim quote.
+- **Major Decisions / Environment Changes (Immediate)**: Long-term stack choices, plugin installs, or tool path changes -> update `workspaceContext.md` / `userPreferences.md` / `progress.md` in place.
+- **Milestone / Project Completion (Consolidated)**: Update `<PROJECT_DIR>\PROGRESS.md`, mark `✅` in `MEMORY.md`, and remove from `activeContext.md`.
+- **Session Wrap-up / Topic Switch (Summary)**: Distill key decisions and rationale into `<YOUR_MEMORY_BANK>\recent.md`, pruning entries older than 7 days.
+- **Native Safety Net (`memory-guard`)**: `SessionStart` audits stale diffs & prunes `>7`-day logs; `Stop` reminds once if substantial changes (`>=3` files / `>=150` lines / new dir) skipped memory sync.
 
-## 分类写入路由
+## File Routing
 
-| 信息类型 | 目标文件 | 写入方式 |
+| Category | Target File | Mode |
 | :--- | :--- | :--- |
-| 工程触发钩子（关键词 → 绝对路径） | `<YOUR_MEMORY_BANK>\MEMORY.md` | 一行一个，不写细节；完工就地改写该行加 ✅ |
-| 个人档案、长期偏好、沟通与协作要求 | `<YOUR_MEMORY_BANK>\userPreferences.md` | 状态快照：在原处就地改写，不另起修正节 |
-| 目录结构、设备与工具路径 | `<YOUR_MEMORY_BANK>\workspaceContext.md` | 状态快照：就地更新，移除失效路径 |
-| 当前在忙什么、此刻活跃项目、待办焦点 | `<YOUR_MEMORY_BANK>\activeContext.md` | 状态快照：就地刷新，做完的项目移出活跃表（留在 `MEMORY.md`） |
-| 最近 7 天的关键决策原因、试错与原话 | `<YOUR_MEMORY_BANK>\recent.md` | 按 `## YYYY-MM-DD` 追加精简要点；只留近 7 天 |
-| 踩坑教训、用户明确说“不要”的禁区 | `<YOUR_MEMORY_BANK>\lessons.md` | 追加一行表格，保留逐字原话与缘由（无原话不算数） |
-| 已部署插件、系统增强与跨项目里程碑 | `<YOUR_MEMORY_BANK>\progress.md` | 状态快照：就地补充或归并，带真实日期 |
-| 具体工程项目的进展与交付物 | `<当前工程目录>\PROGRESS.md` | 跟着工程/工作区走；完工后顶部标状态与成果 |
+| Project trigger index | `<YOUR_MEMORY_BANK>\MEMORY.md` | One line per project (`✅` in place when done) |
+| Profile & preferences | `<YOUR_MEMORY_BANK>\userPreferences.md` | Snapshot: overwrite in place |
+| Paths, devices, tools | `<YOUR_MEMORY_BANK>\workspaceContext.md` | Snapshot: overwrite in place |
+| Active focus & queue | `<YOUR_MEMORY_BANK>\activeContext.md` | Snapshot: active projects only |
+| Rolling 7-day log | `<YOUR_MEMORY_BANK>\recent.md` | `## YYYY-MM-DD` bullets; keep last 7 days |
+| Lessons & constraints | `<YOUR_MEMORY_BANK>\lessons.md` | Table row with verbatim quote |
+| Milestones & plugins | `<YOUR_MEMORY_BANK>\progress.md` | Snapshot with real dates |
 
-## 执行步骤
-1. **先读后写**：先读目标文件，确认已有条目位置，遵循「状态快照」就地修改，不留冲突条目。
-2. **精简提炼**：用要点短句写清结论与判据，不贴命令流水或大段日志。
-3. **核对时间**：必须使用系统提供的真实日期时间，严禁猜测。
-4. **控制体积**：中央记忆库单文件不超过 150 行且严格控制在 **< 7.5 KB**（防触发 8 KB 工具读取截断）；`recent.md` 写新条目时保持高密度精简，并由 `memory-guard` 在开场时自动清理 7 天以上的过期条目。
+## Execution Rules
+1. **Read before writing**: Inspect target file first; update snapshots in place without duplicating sections.
+2. **Keep it tight**: Stay under 150 lines and **< 7.5 KB** per `.md` file to avoid 8 KB tool truncation.
+3. **Verify timestamps**: Always use real system dates; never guess.
