@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://github.com/bendanxiaogou520/antigravity-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bendanxiaogou520/antigravity-kit/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI Status" /></a>
-    <a href="https://github.com/bendanxiaogou520/antigravity-kit/stargazers"><img src="https://img.shields.io/github/stars/bendanxiaogou520/=flat-square&logo=github" alt="GitHub Stars" /></a>
+    <a href="https://github.com/bendanxiaogou520/antigravity-kit/stargazers"><img src="https://img.shields.io/github/stars/bendanxiaogou520/antigravity-kit?style=flat-square&logo=github" alt="GitHub Stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-007AFF?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
