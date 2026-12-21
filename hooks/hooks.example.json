@@ -1,4 +1,14 @@
 {
+  "post-compact-rehydrate": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python -X utf8 C:/path/to/antigravity-kit/hooks/rehydrate_after_compact.py",
+        "timeout": 10
+      }
+    ]
+  },
   "memory-guard": {
     "enabled": true,
     "SessionStart": [

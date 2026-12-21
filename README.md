@@ -78,9 +78,10 @@ cd antigravity-kit
 antigravity-kit/
 ├── assets/logo.svg
 ├── hooks/
-│   ├── memory_guard.py          # SessionStart audit + Stop anti-amnesia gate
-│   ├── sound_notify.py          # Detached Windows sound notifications
-│   └── hooks.example.json       # Manual hooks.json template
+│   ├── rehydrate_after_compact.py # Post-compaction context rehydration hook (PreInvocation)
+│   ├── memory_guard.py            # SessionStart audit + Stop anti-amnesia gate
+│   ├── sound_notify.py            # Detached Windows sound notifications
+│   └── hooks.example.json         # Manual hooks.json template
 ├── scripts/
 │   ├── rename-conversation.ps1  # UTF-8 ConversationService title updater
 │   └── auto_backup_watcher.pyw  # Windowless Git auto-commit/push daemon
@@ -95,6 +96,10 @@ antigravity-kit/
 
 - **Will a broken hook ever block Antigravity?** No. Both `memory_guard.py` and `sound_notify.py` wrap execution in fail-open handlers and always exit `0`.
 - **Does `memory_guard.py` interrupt small edits or pure Q&A?** No. `Stop` only triggers when a new project directory appears or `>=3` business files / `>=150` lines changed without updating your memory bank.
+- **What does `hooks/rehydrate_after_compact.py` do?** A clean-room MIT `PreInvocation` hook that automatically restores relevant file context after Antigravity compacts a long conversation, preventing lossy compaction amnesia.
+
+## Companion Projects
+- **[antigravity-hakimi-suite](https://github.com/bendanxiaogou520/antigravity-hakimi-suite)**: Dual-skin native Windows desktop pet (`HakimiPet`) + `Hakimi Starlight` Light/Dark theme plugin.
 
 ## Contributing & License
 

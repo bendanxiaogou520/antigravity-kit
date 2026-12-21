@@ -77,6 +77,11 @@ cd antigravity-kit
 - **钩子出错会卡死 Antigravity 吗？** 不会，两个钩子全流程 fail-open 兜底，任何异常都返回退出码 `0`。
 - **日常纯问答或小修小补会打扰吗？** 不会，只有新建业务目录或改动 `>=3` 个文件 / `>=150` 行且未更新记忆时才会提醒一次。
 
+- **新增可选钩子 `hooks/rehydrate_after_compact.py`**：MIT 开源 `PreInvocation` 钩子，在长对话触发有损压缩后自动补回关键文件上下文，进一步防失忆（合并 `hooks/hooks.example.json` 即可启用）。
+
+## 姊妹项目推荐
+- **[antigravity-hakimi-suite](https://github.com/bendanxiaogou520/antigravity-hakimi-suite)**：哈基米双形态原生 Windows 互动桌宠（5.5 头身少女 / 2.3 头身 Q 版秒切）+ `Hakimi Starlight` 浅/深双模式主题插件。
+
 ## 参与贡献与许可证
 
 欢迎提 Issue 或 PR，参见 [CONTRIBUTING.md](./CONTRIBUTING.md)。基于 [MIT License](./LICENSE) 开源。
