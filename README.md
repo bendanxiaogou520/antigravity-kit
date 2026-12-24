@@ -1,8 +1,8 @@
 <div align="center">
   <img src="./assets/logo.svg" alt="antigravity-kit logo" width="96" height="96" />
   <h1>antigravity-kit</h1>
-  <p><b>Native lifecycle hooks &amp; zero-dependency automation kit for Antigravity</b></p>
-  <p>Anti-amnesia memory guard · Audio notifications · UTF-8 title helper · Silent Git backup</p>
+  <p><b>Antigravity 原生生命周期钩子与零依赖自动化增强套件</b></p>
+  <p>防失忆记忆守卫 · 提问/完成提示音 · UTF-8 中文标题维护 · 静默后台 Git 自动备份</p>
 
   <p>
     <a href="https://github.com/bendanxiaogou520/antigravity-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bendanxiaogou520/antigravity-kit/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI Status" /></a>
@@ -13,94 +13,75 @@
     <img src="https://img.shields.io/badge/Dependencies-Zero-34C759?style=flat-square" alt="Zero Dependencies" />
   </p>
 
-  <p>English | <a href="./README.zh-CN.md">简体中文</a></p>
+  <p>简体中文 | <a href="./README.en.md">English</a></p>
 </div>
 
 ---
 
-## Why `antigravity-kit`?
+## 为什么做 `antigravity-kit`？
 
-| Pain Point | Without `antigravity-kit` | With `antigravity-kit` |
+| 常见痛点 | 没有 `antigravity-kit` | 装上 `antigravity-kit` |
 | :--- | :--- | :--- |
-| **Memory drift** | Agent forgets to record new projects or big refactors; log files bloat past 8 KB and get truncated | `SessionStart` prunes `>7`-day logs & audits stale Git diffs; `Stop` nudges once when `>=3` files or `>=150` lines go unrecorded |
-| **Missing prompts** | You look away while the agent works and miss `ask_question` prompts or turn completions | `sound_notify.py` plays distinct non-blocking Windows chimes on questions and turn ends (with 2s debounce & instant mute) |
-| **Messy titles & backups** | Generic conversation titles and forgotten `git push` commits | `rename-conversation.ps1` sets UTF-8 titles; `auto_backup_watcher.pyw` commits silently after 120s quiet and pushes via proxy or direct |
+| **记忆漏记与截断** | 做完新项目忘了写记忆，日志越攒越大超过 8 KB 被截断 | `SessionStart` 自动清理 `>7` 天旧日志并体检漏记 Git 改动；`Stop` 在 `>=3` 文件或 `>=150` 行大改未记时自动拦查一次 |
+| **错过提问与完成** | 挂机等 AI 干活时低头玩手机，错过选择题或回合结束 | `sound_notify.py` 在提问与每轮结束时后台零阻塞播提示音（带 2 秒防连响与静音开关） |
+| **标题杂乱 / 忘推送** | 对话标题杂乱，改完代码经常忘记提交推送 | `rename-conversation.ps1` 自动维护 UTF-8 中文标题；`auto_backup_watcher.pyw` 静默 120 秒自动提交并随代理补推 |
 
-## How It Works
+## 工作流程
 
 ```mermaid
 flowchart LR
-  A["SessionStart"] --> B["memory_guard.py<br/>Prune &gt;7d logs + audit Git &amp; sizes"]
-  C["Agent asks question"] --> D["sound_notify.py --event ask<br/>Messaging chime (non-blocking)"]
-  E["Turn ends (Stop)"] --> F{"Substantial diff<br/>without memory edit?"}
-  F -- Yes --> G["Inject 1 reminder to sync"]
-  F -- No --> H["sound_notify.py --event stop<br/>Calendar chime"]
+  A["SessionStart 开场"] --> B["memory_guard.py<br/>清 &gt;7天日志 + Git/体积体检"]
+  C["AI 发起提问"] --> D["sound_notify.py --event ask<br/>播放消息提示音（零阻塞）"]
+  E["本轮结束 (Stop)"] --> F{"大改动且未写记忆?"}
+  F -- 是 --> G["提醒 AI 精简补录记忆"]
+  F -- 否 --> H["sound_notify.py --event stop<br/>播放完成提示音"]
 ```
 
-## Quick Start (One-Command Install)
+## 一键安装（一行命令搞定）
 
 ```powershell
 git clone https://github.com/bendanxiaogou520/antigravity-kit.git
 cd antigravity-kit
-.\install.ps1
+.\install.ps1 -Lang zh
 ```
 
-- Automatically locates your real `python.exe` (bypassing the Microsoft Store `WindowsApps` stub).
-- Copies `memory_guard.py` and `sound_notify.py` into `~/.gemini/config/hooks/` and merges them cleanly into `~/.gemini/config/hooks.json` without overwriting your existing hooks.
-- Prefer Chinese hook reminders? Run `.\install.ps1 -Lang zh`. Want to remove them? Run `.\install.ps1 -Uninstall`.
+- 自动定位本机真实 `python.exe`（自动跳过微软商店 `WindowsApps` 占位符）。
+- 自动复制 `memory_guard.py` 与 `sound_notify.py` 到 `~/.gemini/config/hooks/`，并安全合并到 `~/.gemini/config/hooks.json`（完整保留你原有的其他钩子）。
+- 支持 `-Lang en`（默认英文）与 `-Uninstall` 一键卸载。
 
 <details>
-<summary><b>Manual Setup &amp; Optional Scripts</b></summary>
+<summary><b>手动配置与可选脚本</b></summary>
 
-1. Merge `hooks/hooks.example.json` into `~/.gemini/config/hooks.json` with your absolute `python.exe` and script paths.
-2. **Rename conversation title**:
+1. 参考 `hooks/hooks.example.json` 手动合并到 `~/.gemini/config/hooks.json`。
+2. **对话标题维护**：
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\rename-conversation.ps1" "1211 Done | feat | My Task"
+   powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\rename-conversation.ps1" "1211 ✅已完成 | 优化 | 示例标题"
    ```
-3. **Silent Git backup daemon**: Set `AGY_BACKUP_REPOS` (semicolon-separated) and optional `AGY_PROXY_HOST` / `AGY_PROXY_PORT`, then run `scripts/auto_backup_watcher.pyw` with `pythonw.exe`.
+3. **无窗口后台 Git 自动备份**：设置环境变量 `AGY_BACKUP_REPOS`（多个仓库用 `;` 分隔）与 `AGY_PROXY_HOST` / `AGY_PROXY_PORT`，用 `pythonw.exe` 启动 `scripts/auto_backup_watcher.pyw`。
 
 </details>
 
-## Configuration & Environment Variables
+## 环境变量与配置项
 
-| Variable / File | Purpose | Default |
+| 变量 / 文件 | 作用 | 默认值 |
 | :--- | :--- | :--- |
-| `AGY_LANG` | Hook message language (`en` or `zh`) | `en` |
-| `AGY_WORKSPACES` | Semicolon-separated Git repo paths for `memory_guard.py` | Current working dir |
-| `AGY_MEMORY_DIR` | Central memory bank directory path | `~/antigravity/.memory-bank` |
-| `AGY_BACKUP_REPOS` | Semicolon-separated repo paths for `auto_backup_watcher.pyw` | `~/antigravity` |
-| `AGY_PROXY_HOST` / `AGY_PROXY_PORT` | Local proxy check before `git push` | `127.0.0.1` / `7892` |
-| `hooks/.sound_notify_muted` | Create this empty file to mute audio notifications | Unmuted |
+| `AGY_LANG` | 钩子提醒语言（`en` 或 `zh`） | `en` |
+| `AGY_WORKSPACES` | `memory_guard.py` 监控的 Git 仓库（`;` 分隔） | 当前工作目录 |
+| `AGY_MEMORY_DIR` | 中央记忆库路径 | `~/antigravity/.memory-bank` |
+| `AGY_BACKUP_REPOS` | `auto_backup_watcher.pyw` 监听的仓库（`;` 分隔） | `~/antigravity` |
+| `AGY_PROXY_HOST` / `AGY_PROXY_PORT` | 推送前检测的本地代理 | `127.0.0.1` / `7892` |
+| `hooks/.sound_notify_muted` | 在 `hooks/` 下建此空文件即可临时静音 | 未静音 |
 
-## Directory Structure
+## 常见问题
 
-```text
-antigravity-kit/
-├── assets/logo.svg
-├── hooks/
-│   ├── rehydrate_after_compact.py # Post-compaction context rehydration hook (PreInvocation)
-│   ├── memory_guard.py            # SessionStart audit + Stop anti-amnesia gate
-│   ├── sound_notify.py            # Detached Windows sound notifications
-│   └── hooks.example.json         # Manual hooks.json template
-├── scripts/
-│   ├── rename-conversation.ps1  # UTF-8 ConversationService title updater
-│   └── auto_backup_watcher.pyw  # Windowless Git auto-commit/push daemon
-├── templates/memory-sync/
-│   ├── SKILL.md                 # Cross-workspace memory skill (EN)
-│   └── SKILL.zh-CN.md           # Cross-workspace memory skill (ZH)
-├── install.ps1                  # One-command installer / uninstaller
-└── .github/workflows/ci.yml     # Automated syntax & contract checks
-```
+- **钩子出错会卡死 Antigravity 吗？** 不会，两个钩子全流程 fail-open 兜底，任何异常都返回退出码 `0`。
+- **日常纯问答或小修小补会打扰吗？** 不会，只有新建业务目录或改动 `>=3` 个文件 / `>=150` 行且未更新记忆时才会提醒一次。
 
-## FAQ
+- **新增可选钩子 `hooks/rehydrate_after_compact.py`**：MIT 开源 `PreInvocation` 钩子，在长对话触发有损压缩后自动补回关键文件上下文，进一步防失忆（合并 `hooks/hooks.example.json` 即可启用）。
 
-- **Will a broken hook ever block Antigravity?** No. Both `memory_guard.py` and `sound_notify.py` wrap execution in fail-open handlers and always exit `0`.
-- **Does `memory_guard.py` interrupt small edits or pure Q&A?** No. `Stop` only triggers when a new project directory appears or `>=3` business files / `>=150` lines changed without updating your memory bank.
-- **What does `hooks/rehydrate_after_compact.py` do?** A clean-room MIT `PreInvocation` hook that automatically restores relevant file context after Antigravity compacts a long conversation, preventing lossy compaction amnesia.
+## 姊妹项目推荐
+- **[antigravity-hakimi-suite](https://github.com/bendanxiaogou520/antigravity-hakimi-suite)**：哈基米双形态原生 Windows 互动桌宠（5.5 头身少女 / 2.3 头身 Q 版秒切）+ `Hakimi Starlight` 浅/深双模式主题插件。
 
-## Companion Projects
-- **[antigravity-hakimi-suite](https://github.com/bendanxiaogou520/antigravity-hakimi-suite)**: Dual-skin native Windows desktop pet (`HakimiPet`) + `Hakimi Starlight` Light/Dark theme plugin.
+## 参与贡献与许可证
 
-## Contributing & License
-
-Issues and PRs are welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md). Licensed under the [MIT License](./LICENSE).
+欢迎提 Issue 或 PR，参见 [CONTRIBUTING.md](./CONTRIBUTING.md)。基于 [MIT License](./LICENSE) 开源。
